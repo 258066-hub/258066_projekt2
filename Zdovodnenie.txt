@@ -1,0 +1,36 @@
+Weather Aggregator (Projekt 2)
+
+Konzolová aplikácia v C# / .NET 10. Stiahne aktuálne počasie 
+pre zadané mesto z dvoch HTTP zdrojov (Open-Meteo, wttr.in) 
+paralelne a agreguje výsledky (priemer, min, max, rozdiel medzi zdrojmi).
+
+Spustenie:
+
+'dotnet run --project WeatherAggregator'
+
+
+Príklad vstupu: 'Praha' alebo viac miest naraz 'Praha, Brno, Kosice'.
+
+Štruktúra:
+
+WeatherAggregator/
+Program.cs           — composition root 
+Domain/              — WeatherReading, AggregatedWeather
+Providers/           — IWeatherProvider + OpenMeteo, wttr.in
+Services/            — paralelný fetch + agregácia
+Exceptions/          — vlastné výnimky
+UI/ConsoleApp.cs     — vstup/výstup
+
+Pokrytie zadania:
+
+-OOP/SOLID: oddelené vrstvy, providery za rozhraním 
+'IWeatherProvider' (polymorfizmus, OCP), DI cez konštruktory.
+
+-Async: 'Task.WhenAll' paralelizuje providerov × mestá, 
+'CancellationToken' propagovaný cez všetky vrstvy, žiadne '.Result'/'.Wait()'.
+
+-Výnimky: vlastné typy ('WeatherProviderException', 'CityNotFoundException'), 
+individuálny zber výsledkov z 'Task.WhenAll' (zlyhanie jedného providera neznehodnotí ostatných), 
+top-level handler v UI.
+
+-Spracovanie dát: priemer/min/max teploty, rozdiel medzi zdrojmi, triedenie podľa teploty.
